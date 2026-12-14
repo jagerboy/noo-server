@@ -162,6 +162,7 @@ class EdpAccountManagementController extends Controller
             'admin' => 'ADMIN_PRINCIPAL',
             'asm' => 'ASM',
             'rsm' => 'RSM',
+            'gm' => 'GM',
             'super' => 'SUPERADMIN',
         ];
 
@@ -209,7 +210,7 @@ class EdpAccountManagementController extends Controller
             'username' => 'required|string|unique:users,username',
             'password' => 'required|string|min:4',
             'nama' => 'required|string',
-            'role' => 'required|string|in:SUPERADMIN,ADMIN_PRINCIPAL,EDP_REGION,ASM,RSM',
+            'role' => 'required|string|in:SUPERADMIN,ADMIN_PRINCIPAL,EDP_REGION,ASM,RSM,GM',
             'region_code' => 'nullable|string',
             'entity_code_principal' => 'nullable|string',
         ]);
@@ -264,7 +265,7 @@ class EdpAccountManagementController extends Controller
 
         $request->validate([
             'nama' => 'required|string',
-            'role' => 'required|string|in:SUPERADMIN,ADMIN_PRINCIPAL,EDP_REGION,ASM,RSM',
+            'role' => 'required|string|in:SUPERADMIN,ADMIN_PRINCIPAL,EDP_REGION,ASM,RSM,GM',
             'region_code' => 'nullable|string',
             'entity_code_principal' => 'nullable|string',
             'is_active' => 'required|boolean',

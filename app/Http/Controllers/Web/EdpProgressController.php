@@ -77,7 +77,7 @@ class EdpProgressController extends Controller
                 $regionsQuery->whereIn('region_code', $regionList);
                 $entitiesQuery->whereIn('region_code', $regionList);
                 $branchesQuery->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $regionsQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -158,7 +158,7 @@ class EdpProgressController extends Controller
         if ($userRole !== 'SUPERADMIN') {
             if ($userRole === 'EDP_REGION' && !empty($regionList)) {
                 $baseQuery->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                 $baseQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -388,7 +388,7 @@ class EdpProgressController extends Controller
             'submissions' => $submissions,
             'metrics' => $metrics,
             'userRole' => $userRole,
-            'canReset' => in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']),
+            'canReset' => in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) || $user->hasPermission('progress_reset_admin', false) || $user->hasPermission('progress_reset_spv', false),
             'filters' => $activeFilters,
             'filterOptions' => $this->getFilterOptions($user),
         ]);
@@ -444,8 +444,8 @@ class EdpProgressController extends Controller
         $user = Auth::user();
         $userRole = $user->role ?? 'EDP_REGION';
 
-        if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'])) {
-            return $this->redirectWithTrackingFilters($request, 'error', 'Akses Ditolak. Hanya Superadmin dan Admin Principal yang berhak mereset inputan Admin Distributor.');
+        if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) && !$user->hasPermission('progress_reset_admin', false)) {
+            return $this->redirectWithTrackingFilters($request, 'error', 'Akses Ditolak. Anda tidak memiliki hak akses untuk mereset inputan Admin Distributor.');
         }
 
         $request->validate([
@@ -507,8 +507,8 @@ class EdpProgressController extends Controller
         $user = Auth::user();
         $userRole = $user->role ?? 'EDP_REGION';
 
-        if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'])) {
-            return $this->redirectWithTrackingFilters($request, 'error', 'Akses Ditolak. Hanya Superadmin dan Admin Principal yang berhak mereset inputan SPV Area.');
+        if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) && !$user->hasPermission('progress_reset_spv', false)) {
+            return $this->redirectWithTrackingFilters($request, 'error', 'Akses Ditolak. Anda tidak memiliki hak akses untuk mereset inputan SPV Area.');
         }
 
         $request->validate([

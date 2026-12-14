@@ -112,6 +112,9 @@ const displayUserRole = computed(() => {
 
   if (role === 'EDP_REGION') return 'EDP Regional';
   if (role === 'SUPERADMIN') return 'Superadmin';
+  if (role === 'GM') return reg ? `GM (${reg})` : 'General Manager (GM)';
+  if (role === 'RSM') return reg ? `RSM (${reg})` : 'Regional Sales Manager (RSM)';
+  if (role === 'ASM') return userObj.entity_code_principal ? `ASM (${userObj.entity_code_principal})` : 'Area Sales Manager (ASM)';
   if (role === 'ADMIN_PRINCIPAL') {
     if (reg.includes('ASWSUM') || username.includes('aswsum')) return 'Admin Principal ASW Sumatera';
     if (reg.includes('ASWJWA') || username.includes('aswjwa')) return 'Admin Principal ASW Jawa';

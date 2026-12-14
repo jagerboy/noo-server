@@ -125,7 +125,7 @@ class EdpMasterController extends Controller
                 $regionsQuery->whereIn('region_code', $regionList);
                 $entitiesQuery->whereIn('region_code', $regionList);
                 $branchesQuery->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $regionsQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -437,7 +437,7 @@ class EdpMasterController extends Controller
         if (!empty($regionList)) {
             if ($user->role === 'EDP_REGION') {
                 $query->whereIn('region_code', $regionList);
-            } elseif ($user->role === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($user->role, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -626,7 +626,7 @@ class EdpMasterController extends Controller
                     $q->whereIn('master_branches.region_code', $regionList)
                       ->orWhereIn('master_salesmen.region_code', $regionList);
                 });
-            } elseif ($user->role === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($user->role, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('master_branches.region_code', 'LIKE', "{$r}%")
@@ -788,7 +788,7 @@ class EdpMasterController extends Controller
         if (!empty($regionList)) {
             if ($user->role === 'EDP_REGION') {
                 $query->whereIn('master_branches.region_code', $regionList);
-            } elseif ($user->role === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($user->role, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('master_branches.region_code', 'LIKE', "{$r}%");
@@ -1255,7 +1255,7 @@ class EdpMasterController extends Controller
         if (!empty($regionList)) {
             if ($user->role === 'EDP_REGION') {
                 $query->whereIn('master_branches.region_code', $regionList);
-            } elseif ($user->role === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($user->role, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('master_branches.region_code', 'LIKE', "{$r}%");

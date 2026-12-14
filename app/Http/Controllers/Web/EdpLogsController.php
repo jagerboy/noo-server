@@ -24,8 +24,10 @@ class EdpLogsController extends Controller
     public function index(Request $request): Response
     {
         $user = Auth::user();
-        if (($user->role ?? 'EDP_REGION') === 'EDP_REGION') {
-            abort(403, 'Akses Ditolak. Halaman Logs & Audit hanya dapat diakses oleh Superadmin dan Admin Principal.');
+        $userRole = $user->role ?? 'EDP_REGION';
+        $defaultAllowed = in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'], true);
+        if (!$user->hasPermission('sys_logs', $defaultAllowed)) {
+            abort(403, 'Akses Ditolak. Anda tidak memiliki hak akses ke halaman Logs & Audit.');
         }
 
         $query = DB::table('activity_logs');
@@ -52,7 +54,7 @@ class EdpLogsController extends Controller
 
         $logs = $query->orderBy('id', 'desc')->paginate($perPage)->withQueryString();
 
-        $defaultRoles = ['SUPERADMIN', 'ADMIN_PRINCIPAL', 'EDP_REGION', 'SPV_AREA', 'ADMIN_DISTRIBUTOR'];
+        $defaultRoles = ['SUPERADMIN', 'ADMIN_PRINCIPAL', 'GM', 'RSM', 'ASM', 'EDP_REGION', 'SPV_AREA', 'ADMIN_DISTRIBUTOR'];
 
         $dbRoles = DB::table('activity_logs')
             ->whereNotNull('user_role')
@@ -80,7 +82,9 @@ class EdpLogsController extends Controller
     public function exportExcel(Request $request): StreamedResponse|RedirectResponse
     {
         $user = Auth::user();
-        if (($user->role ?? 'EDP_REGION') === 'EDP_REGION') {
+        $userRole = $user->role ?? 'EDP_REGION';
+        $defaultAllowed = in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'], true);
+        if (!$user->hasPermission('sys_logs', $defaultAllowed)) {
             abort(403, 'Akses Ditolak.');
         }
 

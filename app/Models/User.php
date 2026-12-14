@@ -54,4 +54,44 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Per-request cache for role_permissions lookup.
+     *
+     * @var array<string, bool>|null
+     */
+    protected ?array $cachedRolePermissions = null;
+
+    /**
+     * Check whether the user's role has a given permission in role_permissions.
+     */
+    public function hasPermission(string $permissionKey, bool $fallback = false): bool
+    {
+        $role = $this->role ?? 'EDP_REGION';
+        if ($role === 'SUPERADMIN') {
+            return true;
+        }
+
+        if ($this->cachedRolePermissions === null) {
+            $this->cachedRolePermissions = [];
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('role_permissions')) {
+                    $rows = \Illuminate\Support\Facades\DB::table('role_permissions')
+                        ->where('role', $role)
+                        ->pluck('is_allowed', 'permission_key');
+                    foreach ($rows as $key => $allowed) {
+                        $this->cachedRolePermissions[(string) $key] = (bool) $allowed;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $this->cachedRolePermissions = [];
+            }
+        }
+
+        if (array_key_exists($permissionKey, $this->cachedRolePermissions)) {
+            return $this->cachedRolePermissions[$permissionKey];
+        }
+
+        return $fallback;
+    }
 }

@@ -8,7 +8,7 @@
  * 4. Refresh instan Foto KTP dengan Timestamp Cache-Buster.
  */
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useForm, Head, router } from '@inertiajs/vue3';
+import { useForm, Head, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import EdpLayout from '@/Layouts/EdpLayout.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
@@ -98,8 +98,23 @@ const previewImageModal = ref(null);
 const ktpFile = ref(null);
 const ktpPreviewUrl = ref('');
 
+const page = usePage();
+const userPermissions = computed(() => page.props.auth?.permissions || {});
+
+function canPerm(permKey, fallback = false) {
+  if (props.userRole === 'SUPERADMIN') return true;
+  if (userPermissions.value && permKey in userPermissions.value) {
+    return Boolean(userPermissions.value[permKey]);
+  }
+  return fallback;
+}
+
 const isReadOnlyRole = computed(() => {
-  return props.userRole === 'ASM' || props.userRole === 'RSM';
+  if (props.userRole === 'ASM' || props.userRole === 'RSM') return true;
+  if (props.userRole === 'GM') {
+    return !canPerm('inbox_approve', false) && !canPerm('inbox_reject', false) && !canPerm('inbox_edit_info', false);
+  }
+  return false;
 });
 
 const isLocked = computed(() => {
@@ -110,6 +125,7 @@ const isLocked = computed(() => {
 
 const canEditAddress = computed(() => {
   if (isReadOnlyRole.value) return false;
+  if (props.userRole === 'GM' && !canPerm('inbox_edit_info', false)) return false;
   if (!activeModalSubmission.value) return false;
   if (isLocked.value) return false;
   if (props.userRole === 'ADMIN_PRINCIPAL') {
@@ -1836,7 +1852,7 @@ function getLineStyle(stepBefore, item) {
                     class="px-2.5 py-1 text-[11px] font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-lg shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    <span>{{ (userRole === 'ASM' || userRole === 'RSM') ? 'Detail Toko' : 'Detail & Verifikasi' }}</span>
+                    <span>{{ isReadOnlyRole ? 'Detail Toko' : 'Detail & Verifikasi' }}</span>
                   </button>
                 </td>
               </tr>
@@ -2335,7 +2351,7 @@ function getLineStyle(stepBefore, item) {
                     <span class="text-[13px] font-medium text-[#4B5563]">3. Foto KTP Pemilik</span>
                     <div class="flex items-center gap-1">
                       <button
-                        v-if="!activeModalSubmission.is_ktp_revised && !isLocked && userRole !== 'ASM' && userRole !== 'RSM'"
+                        v-if="!activeModalSubmission.is_ktp_revised && !isLocked && userRole !== 'ASM' && userRole !== 'RSM' && (userRole !== 'GM' || canPerm('inbox_revise_ktp', false))"
                         @click="openKtpModal"
                         class="px-2 py-0.5 text-[11px] font-semibold text-[#1D4ED8] bg-[#DBEAFE] border border-[#93C5FD] rounded-[6px] hover:bg-[#BFDBFE] transition flex items-center gap-1 cursor-pointer"
                         title="Revisi Foto KTP Pemilik (Maks 1x)"
@@ -2354,7 +2370,7 @@ function getLineStyle(stepBefore, item) {
 
                       <!-- BUTTON UNLOCK REVISI KTP SUPERADMIN -->
                       <button
-                        v-if="activeModalSubmission.is_ktp_revised && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL')"
+                        v-if="activeModalSubmission.is_ktp_revised && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL' || (userRole === 'GM' && canPerm('inbox_unlock_ktp', false)))"
                         @click="handleUnlockKtpRevision"
                         class="px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309] bg-[#FEF3C7] border border-[#FCD34D] rounded-[4px] hover:bg-[#FDE68A] transition flex items-center gap-0.5 cursor-pointer"
                         title="Superadmin: Unlock Akses Revisi KTP Toko"
@@ -2447,7 +2463,7 @@ function getLineStyle(stepBefore, item) {
             <div>
               <!-- BUTTON RESET APPROVAL EDP KEPUNYAAN SUPERADMIN & ADMIN PRINCIPAL -->
               <button
-                v-if="(activeModalSubmission.status === 'APPROVED_EDP' || activeModalSubmission.status === 'REJECTED_EDP') && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL')"
+                v-if="(activeModalSubmission.status === 'APPROVED_EDP' || activeModalSubmission.status === 'REJECTED_EDP') && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL' || (userRole === 'GM' && canPerm('inbox_reset', false)))"
                 @click="handleResetEdpApproval"
                 :disabled="isProcessingResetApproval"
                 class="px-4 py-2.5 text-[15px] font-semibold text-[#B45309] bg-[#FEF3C7] border border-[#FCD34D] rounded-[8px] hover:bg-[#FDE68A] transition cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
@@ -2461,7 +2477,7 @@ function getLineStyle(stepBefore, item) {
               </button>
 
               <button
-                v-else-if="activeModalSubmission.status === 'REJECTED_EDP' && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL')"
+                v-else-if="activeModalSubmission.status === 'REJECTED_EDP' && (userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL' || (userRole === 'GM' && canPerm('inbox_reset', false)))"
                 @click="handleCancelRejection"
                 :disabled="isProcessingCancelReject"
                 class="px-4 py-2.5 text-[15px] font-semibold text-[#B45309] bg-[#FEF3C7] border border-[#FCD34D] rounded-[8px] hover:bg-[#FDE68A] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
@@ -2479,7 +2495,7 @@ function getLineStyle(stepBefore, item) {
               <template v-if="activeModalSubmission.status !== 'APPROVED_EDP' && activeModalSubmission.status !== 'REJECTED_EDP'">
                 <!-- REJECT BUTTON (Khusus role yang punya hak eksekusi) -->
                 <button
-                  v-if="userRole !== 'ASM' && userRole !== 'RSM'"
+                  v-if="userRole !== 'ASM' && userRole !== 'RSM' && (userRole !== 'GM' || canPerm('inbox_reject', false))"
                   :disabled="isProcessingReject || isProcessingApprove"
                   @click="handleReject"
                   class="px-5 py-2.5 text-[15px] font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-[8px] shadow-sm transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -2493,7 +2509,7 @@ function getLineStyle(stepBefore, item) {
 
                 <!-- APPROVE BUTTON (Khusus role yang punya hak eksekusi) -->
                 <button
-                  v-if="userRole !== 'ASM' && userRole !== 'RSM'"
+                  v-if="userRole !== 'ASM' && userRole !== 'RSM' && (userRole !== 'GM' || canPerm('inbox_approve', false))"
                   :disabled="isProcessingApprove || isProcessingReject"
                   @click="handleApprove"
                   class="px-6 py-2.5 text-[15px] font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-[8px] shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -2505,8 +2521,8 @@ function getLineStyle(stepBefore, item) {
                   <span>{{ isProcessingApprove ? 'Memproses...' : '✔ Setujui (Approved EDP)' }}</span>
                 </button>
 
-                <!-- READ ONLY BADGE UNTUK ASM / RSM -->
-                <div v-if="userRole === 'ASM' || userRole === 'RSM'" class="px-4 py-2 text-[13px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-[8px] flex items-center gap-1.5 shadow-2xs">
+                <!-- READ ONLY BADGE UNTUK ASM / RSM / GM (READ-ONLY) -->
+                <div v-if="isReadOnlyRole" class="px-4 py-2 text-[13px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-[8px] flex items-center gap-1.5 shadow-2xs">
                   <span>👀</span> Menunggu Keputusan Tim Verifikator EDP
                 </div>
               </template>
@@ -3122,8 +3138,8 @@ function getLineStyle(stepBefore, item) {
 
             <!-- Modal Filter Body -->
             <div class="space-y-4 text-xs font-semibold">
-              <!-- REGION (IF SUPERADMIN / ADMIN PRINCIPAL) -->
-              <div v-if="userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL'">
+              <!-- REGION (IF SUPERADMIN / ADMIN PRINCIPAL / GM) -->
+              <div v-if="userRole === 'SUPERADMIN' || userRole === 'ADMIN_PRINCIPAL' || userRole === 'GM'">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Region / Wilayah Scope:</label>
                 <SearchableSelect
                   v-model="modalRegion"

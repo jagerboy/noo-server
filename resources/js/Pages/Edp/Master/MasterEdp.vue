@@ -36,6 +36,9 @@ function formatRole(role) {
   const roleMap = {
     'SUPERADMIN': 'Superadmin',
     'ADMIN_PRINCIPAL': 'Admin Principal',
+    'GM': 'GM (General Manager)',
+    'RSM': 'RSM (Regional Sales Manager)',
+    'ASM': 'ASM (Area Sales Manager)',
     'EDP_REGION': 'EDP Region',
     'SPV_AREA': 'SPV Area',
     'ADMIN_DISTRIBUTOR': 'Admin Distributor',
@@ -263,6 +266,9 @@ function deleteEdp(edp) {
             <select v-model="addForm.role" class="w-full p-2 border rounded-lg">
               <option value="EDP_REGION">EDP_REGION</option>
               <option value="ADMIN_PRINCIPAL">ADMIN_PRINCIPAL</option>
+              <option value="ASM">ASM</option>
+              <option value="RSM">RSM</option>
+              <option value="GM">GM</option>
               <option value="SUPERADMIN">SUPERADMIN</option>
             </select>
           </div>
@@ -296,6 +302,9 @@ function deleteEdp(edp) {
             <select v-model="editForm.role" class="w-full p-2 border rounded-lg">
               <option value="EDP_REGION">EDP_REGION</option>
               <option value="ADMIN_PRINCIPAL">ADMIN_PRINCIPAL</option>
+              <option value="ASM">ASM</option>
+              <option value="RSM">RSM</option>
+              <option value="GM">GM</option>
               <option value="SUPERADMIN">SUPERADMIN</option>
             </select>
           </div>

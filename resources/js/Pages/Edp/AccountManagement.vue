@@ -198,69 +198,69 @@ const defaultMatrixData = [
     category: '🏠 HOME & DASHBOARD',
     categoryClass: 'bg-slate-100 font-bold text-slate-900',
     items: [
-      { id: 'dashboard_view', name: 'Home (Executive Dashboard & Summary Statistik)', edp: true, admin: true, asm: true, rsm: true, super: true },
+      { id: 'dashboard_view', name: 'Home (Executive Dashboard & Summary Statistik)', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
     ]
   },
   {
     category: '📬 NOO VERIFICATION',
     categoryClass: 'bg-emerald-50/60 font-bold text-emerald-900',
     items: [
-      { id: 'inbox_view', name: 'Inbox Submisi NOO (Tabel & Preview Detail Toko)', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_approve', name: 'Approval Submisi NOO (Generate Kode Principal)', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_reject', name: 'Tolak / Reject Submisi Toko (dengan Alasan)', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_edit_info', name: 'Ubah Nama Outlet & Alamat Toko di Modal Detail', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_revise_ktp', name: 'Revisi Foto KTP (1x dengan Watermark Standar)', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_unlock_ktp', name: 'Buka Kunci (Unlock) Revisi KTP Toko', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'inbox_reset', name: 'Reset / Pembatalan Approval EDP & Status Reject', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_toggle_ro', name: 'Ubah Status Registered Outlet (RO) Toko', edp: true, admin: true, asm: false, rsm: false, super: true },
-      { id: 'inbox_export', name: 'Export Data Approved & Rejected (.xlsx Excel)', edp: true, admin: true, asm: false, rsm: false, super: true },
+      { id: 'inbox_view', name: 'Inbox Submisi NOO (Tabel & Preview Detail Toko)', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_approve', name: 'Approval Submisi NOO (Generate Kode Principal)', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_reject', name: 'Tolak / Reject Submisi Toko (dengan Alasan)', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_edit_info', name: 'Ubah Nama Outlet & Alamat Toko di Modal Detail', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_revise_ktp', name: 'Revisi Foto KTP (1x dengan Watermark Standar)', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_unlock_ktp', name: 'Buka Kunci (Unlock) Revisi KTP Toko', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_reset', name: 'Reset / Pembatalan Approval EDP & Status Reject', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_toggle_ro', name: 'Ubah Status Registered Outlet (RO) Toko', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'inbox_export', name: 'Export Data Approved & Rejected (.xlsx Excel)', edp: true, admin: true, asm: false, rsm: false, gm: false, super: true },
     ]
   },
   {
     category: '📊 MONITORING RO (FINALISASI)',
     categoryClass: 'bg-amber-50/70 font-bold text-amber-950',
     items: [
-      { id: 'monitoring_ro_view', name: 'Menu Monitoring RO (Target vs Realisasi RO Salesman)', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'monitoring_ro_upload', name: 'Upload & Download Format Target RO Salesman (.xlsx)', edp: false, admin: false, asm: false, rsm: false, super: true },
+      { id: 'monitoring_ro_view', name: 'Menu Monitoring RO (Target vs Realisasi RO Salesman)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'monitoring_ro_upload', name: 'Upload & Download Format Target RO Salesman (.xlsx)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
     ]
   },
   {
     category: '📈 PROGRESS TRACKING NOO',
     categoryClass: 'bg-blue-50/60 font-bold text-blue-900',
     items: [
-      { id: 'progress_view', name: 'Workflow Status Progress Submisi Toko', edp: true, admin: true, asm: true, rsm: true, super: true },
-      { id: 'progress_reset_admin', name: 'Reset Inputan Admin Distributor (Kembali ke Draft SE)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'progress_reset_spv', name: 'Reset Keputusan SPV (Kembali ke Pushed to SPV)', edp: false, admin: true, asm: false, rsm: false, super: true },
+      { id: 'progress_view', name: 'Workflow Status Progress Submisi Toko', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'progress_reset_admin', name: 'Reset Inputan Admin Distributor (Kembali ke Draft SE)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'progress_reset_spv', name: 'Reset Keputusan SPV (Kembali ke Pushed to SPV)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
     ]
   },
   {
     category: '🏢 NOO MASTER DATA',
     categoryClass: 'bg-purple-50/60 font-bold text-purple-900',
     items: [
-      { id: 'master_region_view', name: 'Master Region (Lihat / View Only)', edp: false, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_region_edit', name: 'Master Region (Kelola / Tambah / Edit / Hapus)', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'master_entity_view', name: 'Master Entity (Lihat / View Only)', edp: false, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_entity_edit', name: 'Master Entity (Kelola / Tambah / Edit / Hapus)', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'master_branch_view', name: 'Master Branch (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_branch_edit', name: 'Master Branch (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_salesman_view', name: 'Master Salesman (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_salesman_edit', name: 'Master Salesman (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_spv_view', name: 'Master SPV (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_spv_edit', name: 'Master SPV (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_outlet_types_view', name: 'Master Outlet Types (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, super: true },
-      { id: 'master_outlet_types_edit', name: 'Master Outlet Types (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_counter_sequence_view', name: 'Counter Sequence (Lihat / View Only)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_counter_sequence_edit', name: 'Counter Sequence (Setting & Update Nomor Urut)', edp: false, admin: true, asm: false, rsm: false, super: true },
-      { id: 'master_bulk_upload', name: 'Bulk Upload / Import Massal Master Data (CSV)', edp: false, admin: false, asm: false, rsm: false, super: true },
+      { id: 'master_region_view', name: 'Master Region (Lihat / View Only)', edp: false, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_region_edit', name: 'Master Region (Kelola / Tambah / Edit / Hapus)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_entity_view', name: 'Master Entity (Lihat / View Only)', edp: false, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_entity_edit', name: 'Master Entity (Kelola / Tambah / Edit / Hapus)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_branch_view', name: 'Master Branch (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_branch_edit', name: 'Master Branch (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_salesman_view', name: 'Master Salesman (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_salesman_edit', name: 'Master Salesman (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_spv_view', name: 'Master SPV (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_spv_edit', name: 'Master SPV (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_outlet_types_view', name: 'Master Outlet Types (Lihat / View Only)', edp: true, admin: true, asm: true, rsm: true, gm: true, super: true },
+      { id: 'master_outlet_types_edit', name: 'Master Outlet Types (Kelola / Tambah / Edit / Hapus)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_counter_sequence_view', name: 'Counter Sequence (Lihat / View Only)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_counter_sequence_edit', name: 'Counter Sequence (Setting & Update Nomor Urut)', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
+      { id: 'master_bulk_upload', name: 'Bulk Upload / Import Massal Master Data (CSV)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
     ]
   },
   {
     category: '⚙️ MANAJEMEN AKUN & AUDIT LOGS',
     categoryClass: 'bg-gray-100 font-bold text-gray-900',
     items: [
-      { id: 'sys_users', name: 'Kelola Akun Pengguna Portal (User Management & Password)', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'sys_role_matrix', name: 'Atur Matriks Hak Akses Peran Pengguna (Role Manager)', edp: false, admin: false, asm: false, rsm: false, super: true },
-      { id: 'sys_logs', name: 'Audit Log & Riwayat Aktivitas Seluruh Pengguna Sistem', edp: false, admin: true, asm: false, rsm: false, super: true },
+      { id: 'sys_users', name: 'Kelola Akun Pengguna Portal (User Management & Password)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'sys_role_matrix', name: 'Atur Matriks Hak Akses Peran Pengguna (Role Manager)', edp: false, admin: false, asm: false, rsm: false, gm: false, super: true },
+      { id: 'sys_logs', name: 'Audit Log & Riwayat Aktivitas Seluruh Pengguna Sistem', edp: false, admin: true, asm: false, rsm: false, gm: false, super: true },
     ]
   }
 ];
@@ -274,6 +274,7 @@ function buildMatrixFromDb(dbList) {
     'ADMIN_PRINCIPAL': 'admin',
     'ASM': 'asm',
     'RSM': 'rsm',
+    'GM': 'gm',
     'SUPERADMIN': 'super',
   };
 
@@ -425,6 +426,7 @@ function formatRole(role) {
     'EDP_REGION': 'EDP Region',
     'ASM': 'ASM (Area Sales Manager)',
     'RSM': 'RSM (Regional Sales Manager)',
+    'GM': 'GM (General Manager)',
     'SPV_AREA': 'SPV Area',
     'ADMIN_DISTRIBUTOR': 'Admin Distributor',
   };
@@ -524,6 +526,7 @@ function formatRole(role) {
                         'px-2 py-0.5 text-[10.5px] font-semibold rounded-full uppercase tracking-wider',
                         acc.role === 'SUPERADMIN' ? 'bg-purple-100 text-purple-800 border border-purple-300' :
                         acc.role === 'ADMIN_PRINCIPAL' ? 'bg-blue-100 text-blue-800 border border-blue-300' :
+                        acc.role === 'GM' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
                         acc.role === 'RSM' ? 'bg-indigo-100 text-indigo-800 border border-indigo-300' :
                         acc.role === 'ASM' ? 'bg-teal-100 text-teal-800 border border-teal-300' :
                         acc.role === 'SPV_AREA' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
@@ -626,13 +629,14 @@ function formatRole(role) {
                 <th class="px-3 py-3 text-center">Admin Principal<br/><span class="text-[10px] text-blue-700 font-normal">(Master Data)</span></th>
                 <th class="px-3 py-3 text-center">ASM<br/><span class="text-[10px] text-teal-700 font-normal">(Area Manager)</span></th>
                 <th class="px-3 py-3 text-center">RSM<br/><span class="text-[10px] text-indigo-700 font-normal">(Regional Manager)</span></th>
+                <th class="px-3 py-3 text-center">GM<br/><span class="text-[10px] text-rose-700 font-normal">(General Manager)</span></th>
                 <th class="px-3 py-3 text-center">Superadmin<br/><span class="text-[10px] text-purple-700 font-normal">(Full Access)</span></th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
               <template v-for="cat in permissionMatrix" :key="cat.category">
                 <tr :class="[cat.categoryClass, 'font-bold']">
-                  <td colspan="6" class="px-5 py-2 uppercase tracking-wider text-[11px]">{{ cat.category }}</td>
+                  <td colspan="7" class="px-5 py-2 uppercase tracking-wider text-[11px]">{{ cat.category }}</td>
                 </tr>
                 <tr v-for="item in cat.items" :key="item.id" class="hover:bg-gray-50/80 transition">
                   <td class="px-5 py-2.5 pl-8 text-gray-800 font-medium">{{ item.name }}</td>
@@ -666,6 +670,14 @@ function formatRole(role) {
                       v-model="item.rsm"
                       :disabled="!isEditingMatrix"
                       class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                    />
+                  </td>
+                  <td class="text-center py-2.5">
+                    <input
+                      type="checkbox"
+                      v-model="item.gm"
+                      :disabled="!isEditingMatrix"
+                      class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                     />
                   </td>
                   <td class="text-center py-2.5">
@@ -733,7 +745,11 @@ function formatRole(role) {
                     <input type="radio" v-model="addForm.role" value="RSM" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
                     <span>RSM (Regional Sales Manager)</span>
                   </label>
-                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer sm:col-span-2">
+                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer">
+                    <input type="radio" v-model="addForm.role" value="GM" class="w-4 h-4 text-rose-600 focus:ring-rose-500" />
+                    <span>GM (General Manager)</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer">
                     <input type="radio" v-model="addForm.role" value="SUPERADMIN" class="w-4 h-4 text-purple-600 focus:ring-purple-500" />
                     <span>Superadmin (Full Access)</span>
                   </label>
@@ -904,7 +920,11 @@ function formatRole(role) {
                     <input type="radio" v-model="editForm.role" value="RSM" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
                     <span>RSM (Regional Sales Manager)</span>
                   </label>
-                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer sm:col-span-2">
+                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer">
+                    <input type="radio" v-model="editForm.role" value="GM" class="w-4 h-4 text-rose-600 focus:ring-rose-500" />
+                    <span>GM (General Manager)</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 text-xs text-gray-800 font-semibold cursor-pointer">
                     <input type="radio" v-model="editForm.role" value="SUPERADMIN" class="w-4 h-4 text-purple-600 focus:ring-purple-500" />
                     <span>Superadmin (Full Access)</span>
                   </label>

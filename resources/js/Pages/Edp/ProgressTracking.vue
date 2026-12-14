@@ -190,6 +190,9 @@ function onEntityChange() {
 function formatRole(role) {
   if (role === 'EDP_REGION') return 'EDP Regional';
   if (role === 'ADMIN_PRINCIPAL') return 'Admin Principal';
+  if (role === 'GM') return 'GM (General Manager)';
+  if (role === 'RSM') return 'RSM (Regional Sales Manager)';
+  if (role === 'ASM') return 'ASM (Area Sales Manager)';
   if (role === 'SUPERADMIN') return 'Superadmin';
   return (role || '').replace(/_/g, ' ');
 }

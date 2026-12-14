@@ -534,6 +534,9 @@ class ExcelExportService
         $roleLabels = [
             'SUPERADMIN' => 'Superadmin',
             'ADMIN_PRINCIPAL' => 'Admin Principal',
+            'GM' => 'GM (General Manager)',
+            'RSM' => 'RSM (Regional Sales Manager)',
+            'ASM' => 'ASM (Area Sales Manager)',
             'EDP_REGION' => 'EDP Region',
             'SPV_AREA' => 'SPV Area',
             'ADMIN_DISTRIBUTOR' => 'Admin Distributor',

@@ -36,6 +36,9 @@ const displayUserRole = computed(() => {
   if (role === 'RSM') {
     return user.value.region_code ? `RSM (${user.value.region_code})` : 'Regional Sales Manager (RSM)';
   }
+  if (role === 'GM') {
+    return user.value.region_code ? `GM (${user.value.region_code})` : 'General Manager (GM)';
+  }
   if (role === 'ASM') {
     const ent = user.value.entity_code_principal || '';
     return ent ? `ASM (${ent})` : 'Area Sales Manager (ASM)';
@@ -87,10 +90,10 @@ function can(permKey) {
     return Boolean(permissions.value[permKey]);
   }
   // Default fallbacks jika permission belum di-seed
-  if (permKey === 'inbox_view') return userRole.value !== 'ASM' && userRole.value !== 'RSM';
+  if (permKey === 'inbox_view') return !['ASM', 'RSM', 'GM'].includes(userRole.value);
   if (permKey === 'dashboard_view' || permKey === 'progress_view') return true;
   if (permKey.startsWith('master_')) {
-    if (userRole.value === 'ASM' || userRole.value === 'RSM') return false;
+    if (['ASM', 'RSM', 'GM'].includes(userRole.value)) return false;
     if (userRole.value === 'ADMIN_PRINCIPAL') return true;
     if (userRole.value === 'EDP_REGION') {
       return ['master_branch_view', 'master_salesman_view', 'master_spv_view', 'master_outlet_types_view'].includes(permKey);

@@ -42,7 +42,7 @@ class EdpDashboardController extends Controller
         if ($userRole !== 'SUPERADMIN') {
             if ($userRole === 'EDP_REGION' && !empty($regionList)) {
                 $query->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -223,7 +223,7 @@ class EdpDashboardController extends Controller
                     $q->whereIn('master_branches.region_code', $regionList)
                       ->orWhereIn('master_salesmen.region_code', $regionList);
                 });
-            } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                 $salesmenQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('master_branches.region_code', 'LIKE', "{$r}%")
@@ -405,7 +405,7 @@ class EdpDashboardController extends Controller
                 $regionsQuery->whereIn('region_code', $regionList);
                 $entitiesQuery->whereIn('region_code', $regionList);
                 $branchesQuery->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                 $regionsQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -471,7 +471,7 @@ class EdpDashboardController extends Controller
             if ($userRole !== 'SUPERADMIN') {
                 if ($userRole === 'EDP_REGION' && !empty($regionList)) {
                     $fallbackEntities->whereIn('region_code', $regionList);
-                } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+                } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                     $fallbackEntities->where(function ($q) use ($regionList) {
                         foreach ($regionList as $r) {
                             $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -496,7 +496,7 @@ class EdpDashboardController extends Controller
             if ($userRole !== 'SUPERADMIN') {
                 if ($userRole === 'EDP_REGION' && !empty($regionList)) {
                     $fallbackBranches->whereIn('region_code', $regionList);
-                } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+                } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                     $fallbackBranches->where(function ($q) use ($regionList) {
                         foreach ($regionList as $r) {
                             $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -634,7 +634,7 @@ class EdpDashboardController extends Controller
         if ($userRole !== 'SUPERADMIN') {
             if ($userRole === 'EDP_REGION' && !empty($regionList)) {
                 $query->whereIn('noo_submissions.region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL' && !empty($regionList)) {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true) && !empty($regionList)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('noo_submissions.region_code', 'LIKE', "{$r}%");
@@ -1088,11 +1088,17 @@ class EdpDashboardController extends Controller
             $month = (int)$request->input('month');
             $file = $request->file('file');
 
-            // Scoped Branch IDs for EDP Region
+            // Scoped Branch IDs for non-superadmin users
             $allowedBranchIds = [];
-            if ($userRole !== 'SUPERADMIN' && !empty($userRegion)) {
+            $cleanUserRegion = preg_replace('/^ADMIN\./i', '', $userRegion ?? '');
+            $uploadRegionList = array_filter(array_map('trim', explode(',', $cleanUserRegion)));
+            if ($userRole !== 'SUPERADMIN' && !empty($uploadRegionList)) {
                 $allowedBranchIds = DB::table('master_branches')
-                    ->where('region_code', 'LIKE', "{$userRegion}%")
+                    ->where(function ($q) use ($uploadRegionList) {
+                        foreach ($uploadRegionList as $r) {
+                            $q->orWhere('region_code', 'LIKE', "{$r}%");
+                        }
+                    })
                     ->pluck('branch_id')
                     ->toArray();
             }
@@ -1218,8 +1224,8 @@ class EdpDashboardController extends Controller
 
         $user = Auth::user();
         $userRole = $user->role ?? 'EDP_REGION';
-        if ($userRole !== 'SUPERADMIN') {
-            abort(403, 'Akses Ditolak. Halaman Monitoring RO saat ini masih dalam tahap finalisasi dan hanya dapat diakses oleh Superadmin.');
+        if ($userRole !== 'SUPERADMIN' && !$user->hasPermission('monitoring_ro_view', false)) {
+            abort(403, 'Akses Ditolak. Anda tidak memiliki hak akses ke halaman Monitoring RO.');
         }
         $userRegion = $user->region_code ?? null;
         $userEntity = $user->entity_code_principal ?? null;
@@ -1306,9 +1312,17 @@ class EdpDashboardController extends Controller
         }
 
         // Apply Data Isolation / Filtering on Branches Map
-        if ($userRole !== 'SUPERADMIN' && !empty($userRegion)) {
-            $branchesMap = array_filter($branchesMap, function ($b) use ($userRegion) {
-                return (string)$b['region_code'] === $userRegion || str_starts_with((string)$b['region_code'], $userRegion);
+        $cleanMonitoringRegion = preg_replace('/^ADMIN\./i', '', $userRegion ?? '');
+        $monitoringRegionList = array_filter(array_map('trim', explode(',', $cleanMonitoringRegion)));
+        if ($userRole !== 'SUPERADMIN' && !empty($monitoringRegionList)) {
+            $branchesMap = array_filter($branchesMap, function ($b) use ($monitoringRegionList) {
+                $rc = (string) ($b['region_code'] ?? '');
+                foreach ($monitoringRegionList as $r) {
+                    if ($rc === $r || str_starts_with($rc, $r)) {
+                        return true;
+                    }
+                }
+                return false;
             });
         }
 
@@ -1563,10 +1577,17 @@ class EdpDashboardController extends Controller
                   ->orWhere('branch_name', 'NOT LIKE', '%(NON ACTIVE)%');
             });
 
-        if ($userRole !== 'SUPERADMIN' && !empty($userRegion)) {
-            $regionsQuery->where('region_code', 'LIKE', "{$userRegion}%");
-            $entitiesQuery->where('region_code', 'LIKE', "{$userRegion}%");
-            $branchesFilterQuery->where('region_code', 'LIKE', "{$userRegion}%");
+        if ($userRole !== 'SUPERADMIN' && !empty($monitoringRegionList)) {
+            $applyRegionFilter = function ($q) use ($monitoringRegionList) {
+                $q->where(function ($sub) use ($monitoringRegionList) {
+                    foreach ($monitoringRegionList as $r) {
+                        $sub->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            };
+            $applyRegionFilter($regionsQuery);
+            $applyRegionFilter($entitiesQuery);
+            $applyRegionFilter($branchesFilterQuery);
         }
 
         $regions = $regionsQuery->orderBy('region_code')->get();

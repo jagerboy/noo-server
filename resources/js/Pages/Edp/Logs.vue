@@ -58,6 +58,9 @@ function formatRole(role) {
   const roleMap = {
     'SUPERADMIN': 'Superadmin',
     'ADMIN_PRINCIPAL': 'Admin Principal',
+    'GM': 'GM (General Manager)',
+    'RSM': 'RSM (Regional Sales Manager)',
+    'ASM': 'ASM (Area Sales Manager)',
     'EDP_REGION': 'EDP Region',
     'SPV_AREA': 'SPV Area',
     'ADMIN_DISTRIBUTOR': 'Admin Distributor',
@@ -71,6 +74,12 @@ function getRoleBadgeStyle(role) {
       return 'bg-purple-100 text-purple-800 border-purple-200';
     case 'ADMIN_PRINCIPAL':
       return 'bg-blue-100 text-blue-800 border-blue-200';
+    case 'GM':
+      return 'bg-rose-100 text-rose-800 border-rose-200';
+    case 'RSM':
+      return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+    case 'ASM':
+      return 'bg-teal-100 text-teal-800 border-teal-200';
     case 'EDP_REGION':
       return 'bg-indigo-100 text-indigo-800 border-indigo-200';
     case 'SPV_AREA':

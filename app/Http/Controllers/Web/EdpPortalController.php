@@ -27,9 +27,19 @@ class EdpPortalController extends Controller
         protected ExcelExportService $excelExportService
     ) {}
 
-    private function checkReadOnlyRole(): void
+    private function checkReadOnlyRole(string $permKey = ''): void
     {
-        $role = strtoupper((string) (request()->user()->role ?? ''));
+        $user = request()->user();
+        $role = strtoupper((string) ($user->role ?? ''));
+        if ($role === 'SUPERADMIN') {
+            return;
+        }
+        if ($role === 'GM' && $user && !empty($permKey)) {
+            if (!$user->hasPermission($permKey, false)) {
+                abort(403, 'Akses ditolak: Role GM tidak memiliki izin untuk aksi ini.');
+            }
+            return;
+        }
         if (in_array($role, ['ASM', 'RSM'], true)) {
             abort(403, 'Akses ditolak: Role ' . $role . ' hanya memiliki izin melihat / monitoring (Read-Only) dan tidak diizinkan melakukan modifikasi data.');
         }
@@ -66,7 +76,7 @@ class EdpPortalController extends Controller
         if ($userRole !== 'SUPERADMIN' && !empty($regionList)) {
             if ($userRole === 'EDP_REGION') {
                 $query->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $query->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -281,7 +291,7 @@ class EdpPortalController extends Controller
                 $regionsQuery->whereIn('region_code', $regionList);
                 $entitiesQuery->whereIn('region_code', $regionList);
                 $branchesQuery->whereIn('region_code', $regionList);
-            } elseif ($userRole === 'ADMIN_PRINCIPAL') {
+            } elseif (in_array($userRole, ['ADMIN_PRINCIPAL', 'GM'], true)) {
                 $regionsQuery->where(function ($q) use ($regionList) {
                     foreach ($regionList as $r) {
                         $q->orWhere('region_code', 'LIKE', "{$r}%");
@@ -473,7 +483,7 @@ class EdpPortalController extends Controller
 
     public function updateStoreName(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_edit_info');
         $request->validate([
             'request_id' => 'required|uuid',
             'nama_noo' => 'required|string|max:200',
@@ -508,7 +518,7 @@ class EdpPortalController extends Controller
 
     public function updateStoreAddress(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_edit_info');
         $request->validate([
             'request_id' => 'required|uuid',
             'alamat_noo' => 'required|string|max:500',
@@ -543,7 +553,7 @@ class EdpPortalController extends Controller
 
     public function approve(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_approve');
         $request->validate([
             'request_id' => 'required|uuid',
             'edp_notes' => 'nullable|string',
@@ -599,7 +609,7 @@ class EdpPortalController extends Controller
 
     public function toggleRoStatus(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_toggle_ro');
         $request->validate([
             'request_id' => 'required|uuid',
             'is_ro' => 'required|boolean',
@@ -634,7 +644,7 @@ class EdpPortalController extends Controller
 
     public function bulkToggleRoStatus(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_toggle_ro');
         $request->validate([
             'request_ids' => 'required|array',
             'request_ids.*' => 'required|uuid',
@@ -668,7 +678,7 @@ class EdpPortalController extends Controller
 
     public function reject(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_reject');
         $request->validate([
             'request_id' => 'required|uuid',
             'reject_reason' => 'nullable|string',
@@ -711,9 +721,10 @@ class EdpPortalController extends Controller
         ]);
 
         try {
-            $userRole = strtoupper($request->user()->role ?? '');
-            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'])) {
-                return $this->redirectWithFilters($request, 'error', 'Hanya Superadmin dan Admin Principal yang diizinkan membatalkan penolakan.');
+            $user = $request->user();
+            $userRole = strtoupper($user->role ?? '');
+            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) && !($user && $user->hasPermission('inbox_reset', false))) {
+                return $this->redirectWithFilters($request, 'error', 'Anda tidak memiliki izin untuk membatalkan penolakan.');
             }
 
             $requestId = $request->input('request_id');
@@ -745,9 +756,10 @@ class EdpPortalController extends Controller
         ]);
 
         try {
-            $userRole = strtoupper($request->user()->role ?? '');
-            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'])) {
-                return $this->redirectWithFilters($request, 'error', 'Hanya Superadmin dan Admin Principal yang diizinkan melakukan Reset Approval EDP.');
+            $user = $request->user();
+            $userRole = strtoupper($user->role ?? '');
+            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) && !($user && $user->hasPermission('inbox_reset', false))) {
+                return $this->redirectWithFilters($request, 'error', 'Anda tidak memiliki izin untuk melakukan Reset Approval EDP.');
             }
 
             $requestId = $request->input('request_id');
@@ -789,7 +801,7 @@ class EdpPortalController extends Controller
 
     public function reviseKtp(Request $request): RedirectResponse
     {
-        $this->checkReadOnlyRole();
+        $this->checkReadOnlyRole('inbox_revise_ktp');
         $request->validate([
             'request_id' => 'required|uuid',
             'photo_ktp' => 'required|image|max:5120',
@@ -830,9 +842,10 @@ class EdpPortalController extends Controller
         ]);
 
         try {
-            $userRole = strtoupper($request->user()->role ?? '');
-            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL'])) {
-                return $this->redirectWithFilters($request, 'error', 'Hanya Superadmin dan Admin Principal yang diizinkan membuka kembali kunci revisi KTP.');
+            $user = $request->user();
+            $userRole = strtoupper($user->role ?? '');
+            if (!in_array($userRole, ['SUPERADMIN', 'ADMIN_PRINCIPAL']) && !($user && $user->hasPermission('inbox_unlock_ktp', false))) {
+                return $this->redirectWithFilters($request, 'error', 'Anda tidak memiliki izin untuk membuka kembali kunci revisi KTP.');
             }
 
             $requestId = $request->input('request_id');
@@ -876,6 +889,15 @@ class EdpPortalController extends Controller
 
         if ($userRole === 'EDP_REGION' && !empty($regionCode)) {
             $query->where('region_code', $regionCode);
+        } elseif ($userRole === 'GM' && !empty($regionCode)) {
+            $gmRegions = array_filter(array_map('trim', explode(',', $regionCode)));
+            if (!empty($gmRegions)) {
+                $query->where(function ($q) use ($gmRegions) {
+                    foreach ($gmRegions as $r) {
+                        $q->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            }
         }
 
         if ($type === 'APPROVED') {
@@ -924,6 +946,15 @@ class EdpPortalController extends Controller
 
         if ($userRole === 'EDP_REGION' && !empty($userRegion)) {
             $query->where('region_code', $userRegion);
+        } elseif ($userRole === 'GM' && !empty($userRegion)) {
+            $gmRegions = array_filter(array_map('trim', explode(',', $userRegion)));
+            if (!empty($gmRegions)) {
+                $query->where(function ($q) use ($gmRegions) {
+                    foreach ($gmRegions as $r) {
+                        $q->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            }
         }
 
         if (!empty($startDate)) {
@@ -1005,6 +1036,15 @@ class EdpPortalController extends Controller
 
         if ($userRole === 'EDP_REGION' && !empty($userRegion)) {
             $query->where('region_code', $userRegion);
+        } elseif ($userRole === 'GM' && !empty($userRegion)) {
+            $gmRegions = array_filter(array_map('trim', explode(',', $userRegion)));
+            if (!empty($gmRegions)) {
+                $query->where(function ($q) use ($gmRegions) {
+                    foreach ($gmRegions as $r) {
+                        $q->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            }
         }
 
         if (is_array($requestIds) && count($requestIds) > 0) {
@@ -1065,6 +1105,15 @@ class EdpPortalController extends Controller
 
         if ($userRole === 'EDP_REGION' && !empty($userRegion)) {
             $query->where('region_code', $userRegion);
+        } elseif ($userRole === 'GM' && !empty($userRegion)) {
+            $gmRegions = array_filter(array_map('trim', explode(',', $userRegion)));
+            if (!empty($gmRegions)) {
+                $query->where(function ($q) use ($gmRegions) {
+                    foreach ($gmRegions as $r) {
+                        $q->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            }
         }
 
         if (!empty($startDate)) {
@@ -1136,6 +1185,15 @@ class EdpPortalController extends Controller
 
         if ($userRole === 'EDP_REGION' && !empty($userRegion)) {
             $query->where('region_code', $userRegion);
+        } elseif ($userRole === 'GM' && !empty($userRegion)) {
+            $gmRegions = array_filter(array_map('trim', explode(',', $userRegion)));
+            if (!empty($gmRegions)) {
+                $query->where(function ($q) use ($gmRegions) {
+                    foreach ($gmRegions as $r) {
+                        $q->orWhere('region_code', 'LIKE', "{$r}%");
+                    }
+                });
+            }
         }
 
         if (is_array($requestIds) && count($requestIds) > 0) {
